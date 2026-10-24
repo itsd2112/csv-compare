@@ -1,0 +1,309 @@
+{
+  "date": "2026-10-24T16:20:37.401Z",
+  "platform": "darwin arm64",
+  "cpu": "Apple M4",
+  "browser": "156.0.8078.4",
+  "note": "Three runs per scenario. CPU slowdown is simulation, not a real low-memory phone. Timer gaps include structured clone and event scheduling; worker memory is not measured.",
+  "results": [
+    {
+      "scenario": "50000 records",
+      "bytes": 1488911,
+      "cpuSlowdown": 1,
+      "records": 50000,
+      "columns": 4,
+      "medianParseMs": 20.900000005960464,
+      "medianCompareMs": 121.59999999403954,
+      "medianExportMs": 123.5,
+      "medianTotalMs": 288.19999998807907,
+      "worstMainThreadTimerGapMs": 89.09999999403954,
+      "timings": [
+        {
+          "parseOldMs": 27.19999998807907,
+          "parseNewMs": 24,
+          "compareMs": 126.80000001192093,
+          "exportMs": 124.5,
+          "totalMs": 302.5,
+          "maxMainThreadTimerGapMs": 89.09999999403954,
+          "records": 50000,
+          "columns": 4,
+          "changed": 50000,
+          "exportRows": 50000
+        },
+        {
+          "parseOldMs": 20.599999994039536,
+          "parseNewMs": 22.700000017881393,
+          "compareMs": 121.59999999403954,
+          "exportMs": 123.2999999821186,
+          "totalMs": 288.19999998807907,
+          "maxMainThreadTimerGapMs": 87,
+          "records": 50000,
+          "columns": 4,
+          "changed": 50000,
+          "exportRows": 50000
+        },
+        {
+          "parseOldMs": 20.900000005960464,
+          "parseNewMs": 22.900000005960464,
+          "compareMs": 118.2999999821186,
+          "exportMs": 123.5,
+          "totalMs": 285.59999999403954,
+          "maxMainThreadTimerGapMs": 83,
+          "records": 50000,
+          "columns": 4,
+          "changed": 50000,
+          "exportRows": 50000
+        }
+      ]
+    },
+    {
+      "scenario": "250000 cells",
+      "bytes": 506779,
+      "cpuSlowdown": 1,
+      "records": 2500,
+      "columns": 100,
+      "medianParseMs": 10.900000005960464,
+      "medianCompareMs": 105.40000000596046,
+      "medianExportMs": 222.7999999821186,
+      "medianTotalMs": 352.69999998807907,
+      "worstMainThreadTimerGapMs": 97.09999999403954,
+      "timings": [
+        {
+          "parseOldMs": 11.199999988079071,
+          "parseNewMs": 14.699999988079071,
+          "compareMs": 105.40000000596046,
+          "exportMs": 224.90000000596046,
+          "totalMs": 356.19999998807907,
+          "maxMainThreadTimerGapMs": 95.39999997615814,
+          "records": 2500,
+          "columns": 100,
+          "changed": 2500,
+          "exportRows": 247500
+        },
+        {
+          "parseOldMs": 10.800000011920929,
+          "parseNewMs": 14.400000005960464,
+          "compareMs": 105.5,
+          "exportMs": 219.69999998807907,
+          "totalMs": 350.40000000596046,
+          "maxMainThreadTimerGapMs": 95.2000000178814,
+          "records": 2500,
+          "columns": 100,
+          "changed": 2500,
+          "exportRows": 247500
+        },
+        {
+          "parseOldMs": 10.900000005960464,
+          "parseNewMs": 15.699999988079071,
+          "compareMs": 103.30000001192093,
+          "exportMs": 222.7999999821186,
+          "totalMs": 352.69999998807907,
+          "maxMainThreadTimerGapMs": 97.09999999403954,
+          "records": 2500,
+          "columns": 100,
+          "changed": 2500,
+          "exportRows": 247500
+        }
+      ]
+    },
+    {
+      "scenario": "near byte limit",
+      "bytes": 2078898,
+      "cpuSlowdown": 1,
+      "records": 10000,
+      "columns": 2,
+      "medianParseMs": 9,
+      "medianCompareMs": 32.20000001788139,
+      "medianExportMs": 29.400000005960464,
+      "medianTotalMs": 139.7000000178814,
+      "worstMainThreadTimerGapMs": 53.60000002384186,
+      "timings": [
+        {
+          "parseOldMs": 9.100000023841858,
+          "parseNewMs": 79.59999999403954,
+          "compareMs": 24.799999982118607,
+          "exportMs": 29.400000005960464,
+          "totalMs": 142.90000000596046,
+          "maxMainThreadTimerGapMs": 53.60000002384186,
+          "records": 10000,
+          "columns": 2,
+          "changed": 10000,
+          "exportRows": 10000
+        },
+        {
+          "parseOldMs": 8.900000005960464,
+          "parseNewMs": 48.29999998211861,
+          "compareMs": 32.20000001788139,
+          "exportMs": 29.19999998807907,
+          "totalMs": 118.59999999403954,
+          "maxMainThreadTimerGapMs": 50.19999998807907,
+          "records": 10000,
+          "columns": 2,
+          "changed": 10000,
+          "exportRows": 10000
+        },
+        {
+          "parseOldMs": 9,
+          "parseNewMs": 49.5,
+          "compareMs": 40.5,
+          "exportMs": 40.70000001788139,
+          "totalMs": 139.7000000178814,
+          "maxMainThreadTimerGapMs": 51.30000001192093,
+          "records": 10000,
+          "columns": 2,
+          "changed": 10000,
+          "exportRows": 10000
+        }
+      ]
+    },
+    {
+      "scenario": "50000 records",
+      "bytes": 1488911,
+      "cpuSlowdown": 4,
+      "records": 50000,
+      "columns": 4,
+      "medianParseMs": 33,
+      "medianCompareMs": 263.90000000596046,
+      "medianExportMs": 268.40000000596046,
+      "medianTotalMs": 603.5,
+      "worstMainThreadTimerGapMs": 318.59999999403954,
+      "timings": [
+        {
+          "parseOldMs": 41.29999998211861,
+          "parseNewMs": 45.20000001788139,
+          "compareMs": 284.90000000596046,
+          "exportMs": 302.7999999821186,
+          "totalMs": 674.1999999880791,
+          "maxMainThreadTimerGapMs": 313.69999998807907,
+          "records": 50000,
+          "columns": 4,
+          "changed": 50000,
+          "exportRows": 50000
+        },
+        {
+          "parseOldMs": 31.900000005960464,
+          "parseNewMs": 41.599999994039536,
+          "compareMs": 263.90000000596046,
+          "exportMs": 263.7999999821186,
+          "totalMs": 601.1999999880791,
+          "maxMainThreadTimerGapMs": 318.59999999403954,
+          "records": 50000,
+          "columns": 4,
+          "changed": 50000,
+          "exportRows": 50000
+        },
+        {
+          "parseOldMs": 33,
+          "parseNewMs": 41.79999998211861,
+          "compareMs": 260.30000001192093,
+          "exportMs": 268.40000000596046,
+          "totalMs": 603.5,
+          "maxMainThreadTimerGapMs": 316.40000000596046,
+          "records": 50000,
+          "columns": 4,
+          "changed": 50000,
+          "exportRows": 50000
+        }
+      ]
+    },
+    {
+      "scenario": "250000 cells",
+      "bytes": 506779,
+      "cpuSlowdown": 4,
+      "records": 2500,
+      "columns": 100,
+      "medianParseMs": 17.099999994039536,
+      "medianCompareMs": 257.40000000596046,
+      "medianExportMs": 363.30000001192093,
+      "medianTotalMs": 669.9000000059605,
+      "worstMainThreadTimerGapMs": 361.09999999403954,
+      "timings": [
+        {
+          "parseOldMs": 17.400000005960464,
+          "parseNewMs": 31.899999976158142,
+          "compareMs": 260.60000002384186,
+          "exportMs": 363.5,
+          "totalMs": 673.4000000059605,
+          "maxMainThreadTimerGapMs": 353.59999999403954,
+          "records": 2500,
+          "columns": 100,
+          "changed": 2500,
+          "exportRows": 247500
+        },
+        {
+          "parseOldMs": 16.900000005960464,
+          "parseNewMs": 31.900000005960464,
+          "compareMs": 257.40000000596046,
+          "exportMs": 355.7999999821186,
+          "totalMs": 662,
+          "maxMainThreadTimerGapMs": 352.2000000178814,
+          "records": 2500,
+          "columns": 100,
+          "changed": 2500,
+          "exportRows": 247500
+        },
+        {
+          "parseOldMs": 17.099999994039536,
+          "parseNewMs": 34.400000005960464,
+          "compareMs": 255.09999999403954,
+          "exportMs": 363.30000001192093,
+          "totalMs": 669.9000000059605,
+          "maxMainThreadTimerGapMs": 361.09999999403954,
+          "records": 2500,
+          "columns": 100,
+          "changed": 2500,
+          "exportRows": 247500
+        }
+      ]
+    },
+    {
+      "scenario": "near byte limit",
+      "bytes": 2078898,
+      "cpuSlowdown": 4,
+      "records": 10000,
+      "columns": 2,
+      "medianParseMs": 16.599999994039536,
+      "medianCompareMs": 68.80000001192093,
+      "medianExportMs": 60,
+      "medianTotalMs": 341.09999999403954,
+      "worstMainThreadTimerGapMs": 186.30000001192093,
+      "timings": [
+        {
+          "parseOldMs": 17,
+          "parseNewMs": 215.5,
+          "compareMs": 51.30000001192093,
+          "exportMs": 57.29999998211861,
+          "totalMs": 341.09999999403954,
+          "maxMainThreadTimerGapMs": 186.30000001192093,
+          "records": 10000,
+          "columns": 2,
+          "changed": 10000,
+          "exportRows": 10000
+        },
+        {
+          "parseOldMs": 15.299999982118607,
+          "parseNewMs": 159.5,
+          "compareMs": 84.09999999403954,
+          "exportMs": 60,
+          "totalMs": 318.89999997615814,
+          "maxMainThreadTimerGapMs": 155.90000000596046,
+          "records": 10000,
+          "columns": 2,
+          "changed": 10000,
+          "exportRows": 10000
+        },
+        {
+          "parseOldMs": 16.599999994039536,
+          "parseNewMs": 166.80000001192093,
+          "compareMs": 68.80000001192093,
+          "exportMs": 97.5,
+          "totalMs": 349.7000000178814,
+          "maxMainThreadTimerGapMs": 164.59999999403954,
+          "records": 10000,
+          "columns": 2,
+          "changed": 10000,
+          "exportRows": 10000
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseCsv, readCsvFile, MAX_FILE_BYTES } from '../src/lib/csv/parseCsv.ts'
+import { parseCsv, readCsvFile, MAX_FILE_BYTES, MAX_ROWS, MAX_COLUMNS, MAX_CELLS } from '../src/lib/csv/parseCsv.ts'
+
+test('rejects excessive rows, columns and total cells within the byte limit', () => {
+  assert.throws(() => parseCsv(Array.from({ length: MAX_COLUMNS + 1 }, (_, i) => `c${i}`).join(',')), /too many columns/)
+  assert.throws(() => parseCsv('id\n' + 'x\n'.repeat(MAX_ROWS + 1)), /too many records/)
+  const header = Array.from({ length: 100 }, (_, i) => `c${i}`).join(',')
+  const row = Array.from({ length: 100 }, () => 'x').join(',')
+  assert.throws(() => parseCsv(header + '\n' + (row + '\n').repeat(MAX_CELLS / 100 + 1)), /too many cells/)
+})
 
 test('preserves quoted commas, newlines, escaped quotes, Unicode and text IDs', () => {
   const csv = '\uFEFFid,name,note\r\n00123,"Singh, Neha","line one\nline two"\r\n9007199254740993,दीपक,"says ""hello"""\r\n'

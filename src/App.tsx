@@ -80,11 +80,12 @@ function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to CSV comparison</a>
       <header className="site-header">
         <a className="brand" href="./"><span className="brand-mark" aria-hidden="true">≋</span> CSV Compare</a>
         <span className="local-badge"><span aria-hidden="true">●</span> Files stay on your device</span>
       </header>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="intro"><p className="eyebrow">A CLEARER VIEW OF YOUR DATA</p><h1>See exactly what changed.</h1><p>Compare two snapshots by a matching column.<br />Find added, removed, and updated records in one place.</p></div>
         <ol className="steps" aria-label="Comparison steps">
           <li aria-current={files.old.status !== 'ready' || files.new.status !== 'ready' ? 'step' : undefined}><span>1</span> Upload your files</li>
@@ -113,7 +114,7 @@ function App() {
         ) : <p className="configuration-hint">Load both files to choose your matching column and compare.</p>}
         <p className="privacy-note">Files are read in this browser. No account or file upload to a server is needed.</p>
       </main>
-      <footer>CSV Compare <span>Local comparison · Up to 2 MB per file</span></footer>
+      <footer><span>CSV Compare · Free, no signup</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/privacy.html">Privacy</a><a href="https://github.com/itsd2112/csv-compare/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer">Feedback ↗</a></nav></footer>
     </div>
   )
 }

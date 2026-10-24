@@ -19,7 +19,7 @@ export function FileUpload({ side, onSelect, onSample }: FileUploadProps) {
             if (file) onSelect(file)
           }} />
       </label>
-      <p id={`${side}-file-help`} className="small">UTF-8 CSV · Up to 2 MB per file</p>
+      <p id={`${side}-file-help`} className="small">UTF-8 CSV · Up to 2 MB per file<br />50,000 records · 100 columns · <a href="/help.html#limits">Full limits</a></p>
       <button className="sample-button" type="button" onClick={onSample}>Try an example instead →</button>
     </section>
   )

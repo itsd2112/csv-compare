@@ -1,8 +1,10 @@
 import Papa from 'papaparse'
 import type { ParsedCsv } from '../../types/csv'
 
-// Provisional limit until browser memory and worker-transfer costs are benchmarked.
 export const MAX_FILE_BYTES = 2 * 1024 * 1024
+export const MAX_ROWS = 50_000
+export const MAX_COLUMNS = 100
+export const MAX_CELLS = 250_000
 
 export function parseCsv(text: string): ParsedCsv {
   const result = Papa.parse<string[]>(text.replace(/^\uFEFF/, ''), {
@@ -25,6 +27,9 @@ export function parseCsv(text: string): ParsedCsv {
 
   if (!records.length) throw new Error('This file is empty. Add a header row and try again.')
   const headers = records[0].cells
+  if (headers.length > MAX_COLUMNS) throw new Error('This CSV has too many columns. Use up to 100 columns per file.')
+  if (records.length - 1 > MAX_ROWS) throw new Error('This CSV has too many records. Use up to 50,000 data records per file.')
+  if (headers.length * (records.length - 1) > MAX_CELLS) throw new Error('This CSV contains too many cells. Split it into smaller files with up to 250,000 data cells each.')
   const seen = new Set<string>()
   for (const header of headers) {
     if (!header.trim()) throw new Error('Every column needs a header. Rename empty headers and try again.')

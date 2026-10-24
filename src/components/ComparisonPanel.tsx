@@ -4,6 +4,7 @@ import { runCsvJob } from '../workers/client'
 import type { WorkerJob } from '../workers/job'
 import type { JobProgress } from '../workers/protocol'
 import { ProcessingStatus } from './ProcessingStatus'
+import { ResultDownloads } from './ResultDownloads'
 import type { Category, ComparisonResult } from '../lib/comparison/compareRows'
 
 const categories: Category[] = ['added', 'removed', 'changed', 'unchanged']
@@ -90,6 +91,7 @@ export function ComparisonPanel({ oldFile, newFile }: { oldFile: ParsedCsv; newF
         <h2 id="results-title">Your comparison</h2>
         <p role="status">Comparison complete. {result.counts.added} added, {result.counts.removed} removed, {result.counts.changed} changed, and {result.counts.unchanged} unchanged.</p>
         <div className="result-counts">{categories.map((category) => <div key={category}><strong>{result.counts[category].toLocaleString()}</strong><span>{category}</span></div>)}</div>
+        <ResultDownloads result={result} oldFile={oldFile} newFile={newFile} />
         <label className="key-label" htmlFor="result-filter">Show records</label>
         <select id="result-filter" value={filter} onChange={(event) => { setFilter(event.target.value as Category | 'all'); setPage(0) }}>
           <option value="all">All records ({result.records.length})</option>
