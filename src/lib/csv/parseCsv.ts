@@ -1,0 +1,59 @@
+import Papa from 'papaparse'
+import type { ParsedCsv } from '../../types/csv'
+
+// Small-file milestone limit, not a benchmarked production capacity claim.
+export const MAX_FILE_BYTES = 2 * 1024 * 1024
+
+export function parseCsv(text: string): ParsedCsv {
+  const result = Papa.parse<string[]>(text.replace(/^\uFEFF/, ''), {
+    delimiter: ',',
+    header: false,
+    dynamicTyping: false,
+    skipEmptyLines: false,
+  })
+
+  if (result.errors.length) {
+    const error = result.errors[0]
+    const position = typeof error.row === 'number' ? ` near record ${error.row + 1}` : ''
+    throw new Error(`Invalid CSV${position}: ${error.message}`)
+  }
+
+  // Keep original logical record numbers for useful validation messages.
+  const records = result.data
+    .map((cells, index) => ({ cells, record: index + 1 }))
+    .filter(({ cells }) => !cells.every((cell) => cell === ''))
+
+  if (!records.length) throw new Error('This file is empty. Add a header row and try again.')
+  const headers = records[0].cells
+  const seen = new Set<string>()
+  for (const header of headers) {
+    if (!header.trim()) throw new Error('Every column needs a header. Rename empty headers and try again.')
+    if (seen.has(header)) throw new Error(`Duplicate header "${header}". Each column needs a unique name.`)
+    seen.add(header)
+  }
+
+  const rows = records.slice(1).map(({ cells, record }) => {
+    if (cells.length !== headers.length) {
+      throw new Error(`Record ${record} has ${cells.length} fields; expected ${headers.length}. Check commas and quotes.`)
+    }
+    return cells
+  })
+
+  return { headers, rows }
+}
+
+export async function readCsvFile(file: File): Promise<ParsedCsv> {
+  if (!file.name.toLowerCase().endsWith('.csv')) {
+    throw new Error('Choose a .csv file. Excel workbooks are not supported yet.')
+  }
+  if (file.size > MAX_FILE_BYTES) throw new Error('Choose a CSV up to 2 MB for this first version.')
+  const bytes = await file.arrayBuffer()
+  let text: string
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    throw new Error('Save this file as UTF-8 CSV and try again.')
+  }
+  if (text.includes('\0')) throw new Error('This file contains unsupported binary data. Export it as UTF-8 CSV.')
+  return parseCsv(text)
+}

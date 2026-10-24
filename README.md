@@ -4,7 +4,11 @@ A browser-based tool for comparing two CSV files by a matching column.
 
 ## Current milestone
 
-Local foundation only. CSV upload and comparison are the next milestones. The interface currently displays the generated React starter.
+Two-file upload, preview, configuration, and comparison are implemented. Choose an old and a new UTF-8 comma-delimited CSV up to 2 MB each, or load the example in each panel. Select `order_id` for the bundled examples, then compare. The expected result is 1 added, 1 removed, 1 changed, and 2 unchanged records.
+
+Choose a shared unique matching column and at least one other shared comparison column. Header names match exactly. Columns only present in one file are listed and excluded. Keys must be non-empty and unique in each file. Values compare as case-sensitive text, with optional trimming of leading and trailing spaces in keys and values. Changing a file or setting clears previous results. Results can be filtered by category and are paginated with 10 records per page.
+
+Values stay as text, including leading zeros. Empty and duplicate headers, inconsistent record widths, malformed quoting, invalid UTF-8, and unsupported file types produce errors. Fully blank records are ignored; header-only files are valid. The size limit is provisional while processing runs on the main thread.
 
 ## Local development
 
@@ -22,13 +26,22 @@ Open the local URL printed by Vite. Stop the server with Ctrl+C.
 ```sh
 npm run lint
 npm run build
+npm test
 ```
 
 Run `npm run preview` to serve the production build locally after building.
 
 ## Project structure
 
-- `src/App.tsx`: React interface
+- `src/App.tsx`: upload state and file-reading coordination
+- `src/components/FileUpload.tsx`: accessible file selection and sample control
+- `src/components/CsvPreview.tsx`: counts and first 10 data records
+- `src/components/ComparisonPanel.tsx`: comparison settings, validation feedback, and paged results
+- `src/lib/csv/parseCsv.ts`: parsing and validation independent of React
+- `src/lib/comparison/compareRows.ts`: pure matching and comparison functions using Map indexes
+- `src/types/csv.ts`: shared parsed-data contract
+- `tests/parseCsv.test.ts`: parser and file validation tests
+- `tests/compareRows.test.ts`: matching, field changes, key validation, and normalisation tests
 - `src/main.tsx`: application entry point
 - `src/index.css` and `src/App.css`: styles
 - `public/`: static assets
@@ -44,7 +57,9 @@ Run `npm run preview` to serve the production build locally after building.
 5. Results, safe downloads, and performance limits.
 6. Interface polish and public launch.
 
-The first release will process files in the browser and does not need an application backend or database.
+Files are processed in the browser without an application backend or database. The bundled sample is fetched from this app's static assets. Tests use Node's built-in test runner and TypeScript stripping for this milestone; Vitest can be introduced when component tests are needed.
+
+Current limitations: parsing and comparison still run on the main thread, and the 2 MB per-file limit is provisional rather than benchmarked. Web Workers, downloadable reports, and composite matching keys are future milestones. A header-only file is valid and compares as zero records.
 
 ## Git workflow
 

@@ -1,0 +1,5 @@
+order_id,customer,status,amount
+00101,Aarav Sharma,pending,500
+00102,Neha Singh,paid,900
+00103,"Chauhan, Deepak",paid,300
+00104,Sana Khan,pending,700
