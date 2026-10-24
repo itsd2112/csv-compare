@@ -19,7 +19,16 @@ export interface ComparisonResult {
   records: ComparisonRecord[]
 }
 
-export function compareRows(oldFile: ParsedCsv, newFile: ParsedCsv, config: ComparisonConfig): ComparisonResult {
+export function compareRows(oldFile: ParsedCsv, newFile: ParsedCsv, config: ComparisonConfig, onProgress?: (progress: { phase: string; percent: number }) => void): ComparisonResult {
+  const total = 2 * (oldFile.rows.length + newFile.rows.length)
+  let processed = 0
+  let lastPercent = -1
+  function report(phase: string, advance = false) {
+    if (advance) processed++
+    const percent = total ? Math.floor(processed / total * 100) : 100
+    if (percent !== lastPercent) { lastPercent = percent; onProgress?.({ phase, percent }) }
+  }
+  report('Validating comparison settings')
   const { keyColumn, comparedColumns, trimValues } = config
   const shared = oldFile.headers.filter((header) => newFile.headers.includes(header))
   if (!keyColumn || !shared.includes(keyColumn)) throw new Error('Choose a matching column present in both files.')
@@ -36,6 +45,7 @@ export function compareRows(oldFile: ParsedCsv, newFile: ParsedCsv, config: Comp
       if (!key.trim()) throw new Error(`${label}: data row ${position + 1} has an empty matching key.`)
       if (index.has(key)) throw new Error(`${label}: duplicate matching key "${key}" at data row ${position + 1}. Choose a unique column or fix the duplicates.`)
       index.set(key, row)
+      report(`Indexing ${label.toLowerCase()}`, true)
     })
     return index
   }
@@ -50,6 +60,7 @@ export function compareRows(oldFile: ParsedCsv, newFile: ParsedCsv, config: Comp
     result.counts[record.category]++
   }
   for (const [key, oldRow] of oldIndex) {
+    report('Comparing matching records', true)
     const newRow = newIndex.get(key)
     if (!newRow) { add({ key, category: 'removed', oldRow, changes: [] }); continue }
     const changes = positions.filter((position) => normalise(oldRow[position.old]) !== normalise(newRow[position.next]))
@@ -57,6 +68,7 @@ export function compareRows(oldFile: ParsedCsv, newFile: ParsedCsv, config: Comp
     add({ key, category: changes.length ? 'changed' : 'unchanged', oldRow, newRow, changes })
   }
   for (const [key, newRow] of newIndex) {
+    report('Finding added records', true)
     if (!oldIndex.has(key)) add({ key, category: 'added', newRow, changes: [] })
   }
   return result

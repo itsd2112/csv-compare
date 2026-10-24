@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ParsedCsv } from '../types/csv'
-import { compareRows } from '../lib/comparison/compareRows'
+import { runCsvJob } from '../workers/client'
+import type { WorkerJob } from '../workers/job'
+import type { JobProgress } from '../workers/protocol'
+import { ProcessingStatus } from './ProcessingStatus'
 import type { Category, ComparisonResult } from '../lib/comparison/compareRows'
 
 const categories: Category[] = ['added', 'removed', 'changed', 'unchanged']
@@ -17,12 +20,35 @@ export function ComparisonPanel({ oldFile, newFile }: { oldFile: ParsedCsv; newF
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<Category | 'all'>('all')
   const [page, setPage] = useState(0)
+  const [progress, setProgress] = useState<JobProgress | null>(null)
+  const [cancelled, setCancelled] = useState(false)
+  const requestId = useRef(0)
+  const jobRef = useRef<WorkerJob<ComparisonResult> | null>(null)
 
-  function invalidate() { setResult(null); setError(''); setPage(0); setFilter('all') }
-  function compare() {
+  useEffect(() => () => { requestId.current++; jobRef.current?.cancel() }, [])
+
+  function invalidate() {
+    requestId.current++
+    jobRef.current?.cancel(); jobRef.current = null
+    setProgress(null); setCancelled(false)
+    setResult(null); setError(''); setPage(0); setFilter('all')
+  }
+  async function compare() {
     invalidate()
-    try { setResult(compareRows(oldFile, newFile, { keyColumn, comparedColumns: columns, trimValues })) }
-    catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not compare these files.') }
+    const id = requestId.current
+    setProgress({ phase: 'Starting background comparison' })
+    try {
+      const job = runCsvJob<ComparisonResult>({ id, kind: 'compare', oldFile, newFile, config: { keyColumn, comparedColumns: columns, trimValues } }, (nextProgress) => {
+        if (id === requestId.current) setProgress(nextProgress)
+      })
+      jobRef.current = job
+      const data = await job.promise
+      if (id === requestId.current) setResult(data)
+    } catch (failure) {
+      if (id === requestId.current) setError(failure instanceof Error ? failure.message : 'Could not compare these files.')
+    } finally {
+      if (id === requestId.current) { setProgress(null); jobRef.current = null }
+    }
   }
 
   const records = result?.records.filter((record) => filter === 'all' || record.category === filter) ?? []
@@ -54,9 +80,11 @@ export function ComparisonPanel({ oldFile, newFile }: { oldFile: ParsedCsv; newF
         </fieldset>}
         <label className="trim-option"><input type="checkbox" checked={trimValues} onChange={(event) => { invalidate(); setTrimValues(event.target.checked) }} />Ignore leading and trailing spaces in keys and values</label>
         <p className="field-help">Case-sensitive text comparison. For example, 500 and 500.00 are different.</p>
-        <button className="compare-button" type="button" disabled={!keyColumn || !columns.length} onClick={compare}>Compare files →</button>
+        <button className="compare-button" type="button" disabled={!keyColumn || !columns.length || progress !== null} onClick={() => void compare()}>Compare files →</button>
         {keyColumn && !columns.length && <p className="field-help">Select at least one column to compare.</p>}
       </>}
+      {progress && <ProcessingStatus label="Comparing files" progress={progress} onCancel={() => { invalidate(); setCancelled(true) }} />}
+      {cancelled && <p role="status" className="field-help">Comparison cancelled. Your files and settings are ready to try again.</p>}
       {error && <p className="error comparison-error" role="alert">{error}</p>}
       {result && <section className="comparison-results" aria-labelledby="results-title">
         <h2 id="results-title">Your comparison</h2>

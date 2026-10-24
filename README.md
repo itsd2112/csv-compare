@@ -33,15 +33,19 @@ Run `npm run preview` to serve the production build locally after building.
 
 ## Project structure
 
-- `src/App.tsx`: upload state and file-reading coordination
+- `src/App.tsx`: independent upload jobs, cancellation, and file-reading coordination
 - `src/components/FileUpload.tsx`: accessible file selection and sample control
 - `src/components/CsvPreview.tsx`: counts and first 10 data records
 - `src/components/ComparisonPanel.tsx`: comparison settings, validation feedback, and paged results
+- `src/components/ProcessingStatus.tsx`: phase indicators, measurable comparison progress, and cancellation controls
 - `src/lib/csv/parseCsv.ts`: parsing and validation independent of React
 - `src/lib/comparison/compareRows.ts`: pure matching and comparison functions using Map indexes
 - `src/types/csv.ts`: shared parsed-data contract
 - `tests/parseCsv.test.ts`: parser and file validation tests
 - `tests/compareRows.test.ts`: matching, field changes, key validation, and normalisation tests
+- `src/workers/csv.worker.ts`: background parsing and comparison entry point
+- `src/workers/job.ts`: job IDs, worker responses, cancellation, failure handling, and cleanup
+- `tests/workerJob.test.ts`: stale responses, cancellation, worker failures, and resource disposal
 - `src/main.tsx`: application entry point
 - `src/index.css` and `src/App.css`: styles
 - `public/`: static assets
@@ -59,7 +63,9 @@ Run `npm run preview` to serve the production build locally after building.
 
 Files are processed in the browser without an application backend or database. The bundled sample is fetched from this app's static assets. Tests use Node's built-in test runner and TypeScript stripping for this milestone; Vitest can be introduced when component tests are needed.
 
-Current limitations: parsing and comparison still run on the main thread, and the 2 MB per-file limit is provisional rather than benchmarked. Web Workers, downloadable reports, and composite matching keys are future milestones. A header-only file is valid and compares as zero records.
+Parsing and comparison run in dedicated module Web Workers. Reading shows phase-based indeterminate progress; comparison percentages count indexing and comparison records rather than estimate elapsed time. Cancellation terminates the job's worker, and replacing a file aborts sample loading and cancels previous processing. Settings changes and component unmounts cancel active comparison jobs. Old job IDs cannot update newer state. Workers are released on success, error, or cancellation.
+
+Current limitations: the 2 MB per-file limit remains provisional rather than benchmarked. Parsed data and full result sets are still copied between workers and the interface; browser memory and structured-clone overhead remain finite. Worker processing does not provide unlimited file capacity. Downloadable reports and composite matching keys are future milestones. A header-only file is valid and compares as zero records.
 
 ## Git workflow
 

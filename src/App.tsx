@@ -1,21 +1,35 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FileUpload } from './components/FileUpload'
 import { CsvPreview } from './components/CsvPreview'
 import { ComparisonPanel } from './components/ComparisonPanel'
-import { readCsvFile } from './lib/csv/parseCsv'
+import { ProcessingStatus } from './components/ProcessingStatus'
+import { runCsvJob } from './workers/client'
+import type { WorkerJob } from './workers/job'
+import type { JobProgress } from './workers/protocol'
 import type { ParsedCsv } from './types/csv'
 import './App.css'
 
 type Side = 'old' | 'new'
 type UploadState =
   | { status: 'idle' }
-  | { status: 'loading'; fileName: string }
+  | { status: 'loading'; fileName: string; progress: JobProgress }
+  | { status: 'cancelled' }
   | { status: 'error'; message: string }
   | { status: 'ready'; fileName: string; data: ParsedCsv }
 
 function App() {
   const [files, setFiles] = useState<Record<Side, UploadState>>({ old: { status: 'idle' }, new: { status: 'idle' } })
   const requestIds = useRef<Record<Side, number>>({ old: 0, new: 0 })
+  const jobs = useRef<Partial<Record<Side, WorkerJob<ParsedCsv>>>>({})
+  const downloads = useRef<Partial<Record<Side, AbortController>>>({})
+
+  useEffect(() => () => {
+    for (const side of ['old', 'new'] as const) {
+      requestIds.current[side]++
+      jobs.current[side]?.cancel()
+      downloads.current[side]?.abort()
+    }
+  }, [])
 
   function update(side: Side, state: UploadState) {
     setFiles((current) => ({ ...current, [side]: state }))
@@ -23,26 +37,45 @@ function App() {
 
   async function loadFile(side: Side, file?: File) {
     const id = ++requestIds.current[side]
+    jobs.current[side]?.cancel()
+    downloads.current[side]?.abort()
+    const controller = new AbortController()
+    downloads.current[side] = controller
     const sampleName = side === 'old' ? 'orders.csv' : 'orders-new.csv'
     const fileName = file?.name ?? sampleName
-    update(side, { status: 'loading', fileName })
+    update(side, { status: 'loading', fileName, progress: { phase: file ? 'Starting background reader' : 'Loading example' } })
     try {
       let selectedFile = file
       if (!selectedFile) {
-        const response = await fetch(`${import.meta.env.BASE_URL}samples/${sampleName}`)
+        const response = await fetch(`${import.meta.env.BASE_URL}samples/${sampleName}`, { signal: controller.signal })
         if (!response.ok) throw new Error('Could not load the example. Choose a local CSV or try again.')
         selectedFile = new File([await response.blob()], sampleName)
       }
-      const data = await readCsvFile(selectedFile)
+      if (id !== requestIds.current[side]) return
+      const job = runCsvJob<ParsedCsv>({ id, kind: 'parse', file: selectedFile }, (progress) => {
+        if (id === requestIds.current[side]) update(side, { status: 'loading', fileName, progress })
+      })
+      jobs.current[side] = job
+      const data = await job.promise
       if (id === requestIds.current[side]) update(side, { status: 'ready', fileName, data })
     } catch (error) {
       if (id === requestIds.current[side]) update(side, { status: 'error', message: error instanceof Error ? error.message : 'Could not read this file. Please try again.' })
+    } finally {
+      if (id === requestIds.current[side]) { delete jobs.current[side]; delete downloads.current[side] }
     }
   }
 
   function clear(side: Side) {
     requestIds.current[side]++
+    jobs.current[side]?.cancel()
+    downloads.current[side]?.abort()
+    delete jobs.current[side]; delete downloads.current[side]
     update(side, { status: 'idle' })
+  }
+
+  function cancel(side: Side) {
+    clear(side)
+    update(side, { status: 'cancelled' })
   }
 
   return (
@@ -63,9 +96,10 @@ function App() {
             return <div key={side} className="file-slot">
               <FileUpload side={side} onSelect={(file) => void loadFile(side, file)} onSample={() => void loadFile(side)} />
               <div className="status" role="status" aria-live="polite">
-                {state.status === 'loading' && <p>Reading {state.fileName}…</p>}
                 {state.status === 'ready' && <p>{state.data.rows.length.toLocaleString()} records loaded.</p>}
+                {state.status === 'cancelled' && <p>File processing cancelled. Choose a file to try again.</p>}
               </div>
+              {state.status === 'loading' && <ProcessingStatus label={`Reading ${side} file`} progress={state.progress} onCancel={() => cancel(side)} />}
               {state.status === 'error' && <div className="error" role="alert"><strong>We couldn’t read the {side} CSV.</strong><p>{state.message}</p></div>}
               {state.status === 'ready' && <>
                 <details className="preview-details"><summary>Preview {side} file: {state.fileName}</summary><CsvPreview data={state.data} fileName={state.fileName} /></details>

@@ -6,6 +6,15 @@ const oldFile = { headers: ['id', 'status'], rows: [['001', 'pending'], ['002', 
 const newFile = { headers: ['status', 'id'], rows: [['paid', '002'], ['paid', '001'], ['pending', '004']] }
 const config = { keyColumn: 'id', comparedColumns: ['status'], trimValues: false }
 
+test('reports monotonic measurable progress and preserves the comparison result', () => {
+  const updates: number[] = []
+  const result = compareRows(oldFile, newFile, config, ({ percent }) => updates.push(percent))
+  assert.deepEqual(result, compareRows(oldFile, newFile, config))
+  assert.equal(updates[0], 0)
+  assert.equal(updates.at(-1), 100)
+  assert.ok(updates.every((value, index) => value >= (updates[index - 1] ?? 0) && value <= 100))
+})
+
 test('classifies changes independently of record and column order', () => {
   const result = compareRows(oldFile, newFile, config)
   assert.deepEqual(result.counts, { added: 1, removed: 1, changed: 1, unchanged: 1 })

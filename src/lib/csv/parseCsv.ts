@@ -1,7 +1,7 @@
 import Papa from 'papaparse'
 import type { ParsedCsv } from '../../types/csv'
 
-// Small-file milestone limit, not a benchmarked production capacity claim.
+// Provisional limit until browser memory and worker-transfer costs are benchmarked.
 export const MAX_FILE_BYTES = 2 * 1024 * 1024
 
 export function parseCsv(text: string): ParsedCsv {
@@ -42,18 +42,22 @@ export function parseCsv(text: string): ParsedCsv {
   return { headers, rows }
 }
 
-export async function readCsvFile(file: File): Promise<ParsedCsv> {
+export async function readCsvFile(file: File, onPhase?: (phase: string) => void): Promise<ParsedCsv> {
+  onPhase?.('Validating file')
   if (!file.name.toLowerCase().endsWith('.csv')) {
     throw new Error('Choose a .csv file. Excel workbooks are not supported yet.')
   }
   if (file.size > MAX_FILE_BYTES) throw new Error('Choose a CSV up to 2 MB for this first version.')
+  onPhase?.('Reading file')
   const bytes = await file.arrayBuffer()
   let text: string
   try {
+    onPhase?.('Checking text encoding')
     text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
   } catch {
     throw new Error('Save this file as UTF-8 CSV and try again.')
   }
   if (text.includes('\0')) throw new Error('This file contains unsupported binary data. Export it as UTF-8 CSV.')
+  onPhase?.('Parsing and validating CSV records')
   return parseCsv(text)
 }
