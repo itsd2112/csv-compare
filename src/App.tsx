@@ -114,7 +114,7 @@ function App() {
         ) : <p className="configuration-hint">Load both files to choose your matching column and compare.</p>}
         <p className="privacy-note">Files are read in this browser. No account or file upload to a server is needed.</p>
       </main>
-      <footer><span>CSV Compare · Free, no signup</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/privacy.html">Privacy</a><a href="https://github.com/itsd2112/csv-compare/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer">Feedback ↗</a></nav></footer>
+      <footer><span>CSV Compare · Free, no signup</span><nav aria-label="Footer"><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="https://github.com/itsd2112/csv-compare/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer">Feedback ↗</a></nav></footer>
     </div>
   )
 }
