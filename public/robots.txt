@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://csv-compare.pages.dev/sitemap.xml
