@@ -1,0 +1,20 @@
+name: Feedback or bug report
+description: Tell us what worked or what needs fixing without sharing private CSV data.
+body:
+  - type: markdown
+    attributes:
+      value: Please do not attach private CSV files, personal records, or credentials. Issues may be public. Use a tiny made-up example instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened or what would you like to improve
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and expected result
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
